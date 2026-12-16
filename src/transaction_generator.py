@@ -50,3 +50,61 @@ def generate_dataset(output_path:str="data/sample_transactions.json")-> list[dic
             merchant_id = random.choice(normal_merchants),
             channel = random.choice(["TRANSFER","CARD","USSD"])))
         
+        #CASE A: VELOCITY BURST (to build 3 rapid transancions in 3 minutes)
+        burst_start = base_time +timedelta(hours=6,minutes=10)
+
+        for b in range (3):
+            transactions.append(
+                build_transaction(
+                    tx_id = f"TXN_VEL_{b+1}",
+                    account_id="ACC_1002",
+                    card_number="5399 8300 4010 1102",
+                    amount_ngn=30000 +(b*5000),
+                    timestamp= burst_start + timedelta(seconds=b*55),
+                    location="Lagos, NG",
+                    ip_addres="192.168.0.9",
+                    merchant_id="POS_01",
+                    channel="CARD",
+                )
+            )
+        # CASE B: GEOGRAPHICAL LOCATION SWITCH AND HIGH VALUE SPIKE IN TRANSACTION AMOUNT
+        travel_base = base_time+timedelta(hours= 10)
+        transactions.append(build_transaction(
+            tx_id="TXN_GEO_1",
+            account_id="ACC_1003",
+            card_number="5399 8300 4010 1103",
+            amount_ngn=28000,
+            timestamp=travel_base,
+            location="LAGOS, NG",
+            ip_addres="102.16.0.12",
+            merchant_id="POS_03",
+            channel="CARD",
+        ))
+        transactions.append(build_transaction(
+            tx_id="TXN_GEO_2",
+            account_id="ACC_1003",
+            card_number="5399 8300 4010 1103",
+            amount_ngn=88000,
+            timestamp=travel_base + timedelta(minutes = 12),
+            location="LONDON, NG",
+            ip_addres="185.220.104.2",
+            merchant_id="POS_INTL_99",
+            channel="CARD",
+        )
+    )
+    #CASE C: ODD HOUR HIGH VALUE TRANSACTION +BLACKLISTED MERCHANT/IP
+    odd_hour_time = datetime(2026, 12, 15, 2, 15, 0)
+    transactions.append(
+        build_transaction(
+            tx_id="TXN_WATCHLIST_1",
+            account_id="ACC_1005",
+            card_number="5399 8300 4010 1105",
+            amount_ngn=640000.0,
+            timestamp=odd_hour_time,
+            location="Abuja, NG",
+            ip_address="45.133.1.99",
+            merchant_id="MERCH_BLACKLIST_07",
+            channel="TRANSFER",
+        )
+    )
+        
