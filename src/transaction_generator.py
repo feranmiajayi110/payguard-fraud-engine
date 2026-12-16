@@ -107,4 +107,13 @@ def generate_dataset(output_path:str="data/sample_transactions.json")-> list[dic
             channel="TRANSFER",
         )
     )
+    transactions.sort(key=lambda item: item["timestamp"])
+
+    path = Path(output_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(transactions, indent=2), encoding="utf-8")
+    return transactions
+if __name__ == "__main__":
+    records = generate_dataset()
+    print(f"Generated {len(records)} transactions -> data/sample_transactions.json")
         
