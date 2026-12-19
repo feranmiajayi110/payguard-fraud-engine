@@ -57,4 +57,17 @@ class FraudRuleEngine:
                 triggered_rules.append("WATCHLIST_CHECK")
                 reasons.append(f"Transaction involves blacklisted merchant or IP: {merchant_id}, {ip_address}")
 
+            #velocity check(include current tx in rolling window)
+            window_start = tx_time - self.velocity_window
+            recent_count = 1+ sum(1 for prev in prior_txs if datetime.fromisoformat(prev["timestamp"]) >= window_start)
+            if recent_count > self.velocity_threshold:
+                score +=50
+                triggered_rules.append("VELOCITY_BURST")
+                reasons.append(
+                    f"{recent_count} transactions within {int(self.velocity_window.total_seconds()/60)} minutes window"
+                    )
+            
+                        #high value spike  
+            
+                            
             
